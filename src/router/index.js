@@ -57,6 +57,12 @@ const router = createRouter({
                     component: () => import('../views/admin/AdminAppointmentsView.vue'),
                     meta: { title: 'Appointments - Medivia Admin' }
                 },
+                {
+                    path: 'patients',
+                    name: 'admin-patients',
+                    component: () => import('../views/admin/AdminPatientsView.vue'),
+                    meta: { title: 'Patients - Medivia Admin' }
+                },
             ]
         },
         // Patient Dashboard Routes

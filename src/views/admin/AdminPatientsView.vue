@@ -2,7 +2,7 @@
 import { ref, computed } from 'vue'
 import BaseInput from '@/components/ui/BaseInput.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
-import { 
+import {
   MagnifyingGlassIcon,
   PlusIcon,
   PhoneIcon,
@@ -18,7 +18,7 @@ const searchQuery = ref('')
 const filteredPatients = computed(() => {
   const q = searchQuery.value.toLowerCase()
   if (!q) return patients.value
-  return patients.value.filter(p => 
+  return patients.value.filter(p =>
     p.name.toLowerCase().includes(q) ||
     p.email.toLowerCase().includes(q) ||
     p.phone.toLowerCase().includes(q)
@@ -27,13 +27,13 @@ const filteredPatients = computed(() => {
 
 const getRegisteredPatients = () => {
     const users = JSON.parse(localStorage.getItem('registeredUsers') || '[]')
-    return users.map((user, index) => ({
+    return users.filter(u => u.role === 'patient').map((user, index) => ({
         id: index + 100,
-        name: user.fullName,
-        age: 'Not specified',
-        gender: 'Not specified',
+        name: user.fullName || user.name || 'Unknown Patient',
+        age: user.age || 'Not specified',
+        gender: user.gender || 'Not specified',
         status: 'Active',
-        phone: 'Not provided',
+        phone: user.phone || 'Not provided',
         email: user.email,
         lastVisit: 'Never',
         doctor: 'Unassigned',
@@ -43,6 +43,12 @@ const getRegisteredPatients = () => {
 }
 
 const patients = ref(getRegisteredPatients());
+
+const stats = computed(() => [
+  { name: 'Total Patients', value: patients.value.length, color: 'text-indigo-600' },
+  { name: 'Active Patients', value: patients.value.filter(p => p.status === 'Active').length, color: 'text-green-600' },
+  { name: 'Critical Cases', value: patients.value.filter(p => p.tags.includes('Critical')).length, color: 'text-red-600' },
+])
 </script>
 
 <template>
@@ -73,11 +79,11 @@ const patients = ref(getRegisteredPatients());
             <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                 <MagnifyingGlassIcon class="h-5 w-5 text-gray-400" aria-hidden="true" />
             </div>
-            <input 
+            <input
                 v-model="searchQuery"
-                type="text" 
-                class="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg leading-5 bg-white placeholder-gray-400 focus:outline-none focus:placeholder-gray-500 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" 
-                placeholder="Search by name, email, or phone..." 
+                type="text"
+                class="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg leading-5 bg-white placeholder-gray-400 focus:outline-none focus:placeholder-gray-500 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                placeholder="Search by name, email, or phone..."
             />
         </div>
     </div>
@@ -98,7 +104,7 @@ const patients = ref(getRegisteredPatients());
                           <p class="text-xs text-gray-500">{{ patient.age }} • {{ patient.gender }}</p>
                       </div>
                   </div>
-                  <span 
+                  <span
                     class="px-2 py-1 rounded text-xs font-medium"
                     :class="patient.status === 'Active' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'"
                   >
@@ -128,8 +134,8 @@ const patients = ref(getRegisteredPatients());
 
               <!-- Tags -->
               <div class="flex flex-wrap gap-2 mb-6 min-h-[1.5rem]">
-                  <span 
-                    v-for="tag in patient.tags" 
+                  <span
+                    v-for="tag in patient.tags"
                     :key="tag"
                     class="px-2 py-1 bg-red-50 text-red-600 text-xs rounded border border-red-100"
                   >

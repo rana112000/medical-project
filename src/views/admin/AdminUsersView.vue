@@ -1,11 +1,12 @@
+<script setup>
 import { ref, computed } from 'vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import BaseInput from '@/components/ui/BaseInput.vue'
-import { 
-  MagnifyingGlassIcon, 
-  PencilSquareIcon, 
-  TrashIcon, 
-  EllipsisVerticalIcon 
+import {
+  MagnifyingGlassIcon,
+  PencilSquareIcon,
+  TrashIcon,
+  EllipsisVerticalIcon
 } from '@heroicons/vue/24/outline'
 
 const searchQuery = ref('')
@@ -28,12 +29,12 @@ const users = ref(getRegisteredUsers())
 
 const filteredUsers = computed(() => {
   return users.value.filter(user => {
-    const matchesSearch = !searchQuery.value || 
+    const matchesSearch = !searchQuery.value ||
       user.name.toLowerCase().includes(searchQuery.value.toLowerCase()) ||
       user.email.toLowerCase().includes(searchQuery.value.toLowerCase())
-    
+
     const matchesRole = selectedRole.value === 'All Roles' || user.role === selectedRole.value
-    
+
     return matchesSearch && matchesRole
   })
 })
@@ -63,7 +64,7 @@ const handleAddUser = () => {
         toast.error('Name and Email are required')
         return
     }
-    
+
     // Add to Users List (localStorage)
     const storedUsers = JSON.parse(localStorage.getItem('registeredUsers') || '[]')
     storedUsers.push({
@@ -72,7 +73,7 @@ const handleAddUser = () => {
         role: newUser.value.role.toLowerCase()
     })
     localStorage.setItem('registeredUsers', JSON.stringify(storedUsers))
-    
+
     // If Doctor, add to Doctors Store
     if (newUser.value.role === 'Doctor') {
         if (!newUser.value.specialty) {
@@ -85,10 +86,10 @@ const handleAddUser = () => {
             email: newUser.value.email
         })
     }
-    
+
     // Refresh local list
     users.value = getRegisteredUsers()
-    
+
     toast.success('User added successfully')
     showAddModal.value = false
 }
@@ -128,7 +129,7 @@ const formRoles = ['Admin', 'Doctor', 'Patient', 'Staff']
         </div>
       </div>
       <div class="flex items-center gap-2 w-full sm:w-auto">
-        <select 
+        <select
           v-model="selectedRole"
           class="block w-full sm:w-40 rounded-lg border-gray-200 bg-white text-sm focus:border-brand-500 focus:ring-brand-500 py-2.5"
         >
@@ -174,7 +175,7 @@ const formRoles = ['Admin', 'Doctor', 'Patient', 'Staff']
                 </div>
               </td>
               <td class="px-6 py-4 whitespace-nowrap">
-                <span 
+                <span
                   class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium"
                   :class="{
                     'bg-purple-100 text-purple-800': user.role === 'Admin',
@@ -187,7 +188,7 @@ const formRoles = ['Admin', 'Doctor', 'Patient', 'Staff']
                 </span>
               </td>
               <td class="px-6 py-4 whitespace-nowrap">
-                <span 
+                <span
                   class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium"
                   :class="user.status === 'Active' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'"
                 >
@@ -211,7 +212,7 @@ const formRoles = ['Admin', 'Doctor', 'Patient', 'Staff']
           </tbody>
         </table>
       </div>
-      
+
       <!-- Pagination -->
       <div class="bg-white px-4 py-3 flex items-center justify-between border-t border-gray-200 sm:px-6">
         <div class="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
@@ -240,42 +241,44 @@ const formRoles = ['Admin', 'Doctor', 'Patient', 'Staff']
             </nav>
           </div>
         </div>
-  </div>
+    </div>
+</div>
 
-  <!-- Add User Modal -->
-  <div v-if="showAddModal" class="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" @click="showAddModal = false"></div>
-      <div class="relative bg-white rounded-xl shadow-xl w-full max-w-md p-6">
-          <h2 class="text-xl font-bold mb-4">Add New User</h2>
-          
-          <div class="space-y-4">
-              <div>
-                  <label class="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
-                  <input v-model="newUser.name" type="text" class="w-full rounded-lg border-gray-300 focus:border-brand-500 focus:ring-brand-500">
-              </div>
-              
-               <div>
-                  <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
-                  <input v-model="newUser.email" type="email" class="w-full rounded-lg border-gray-300 focus:border-brand-500 focus:ring-brand-500">
-              </div>
-              
-               <div>
-                  <label class="block text-sm font-medium text-gray-700 mb-1">Role</label>
-                  <select v-model="newUser.role" class="w-full rounded-lg border-gray-300 focus:border-brand-500 focus:ring-brand-500">
-                      <option v-for="role in formRoles" :key="role">{{ role }}</option>
-                  </select>
-              </div>
+    <!-- Add User Modal -->
+    <div v-if="showAddModal" class="fixed inset-0 z-50 flex items-center justify-center p-4">
+        <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" @click="showAddModal = false"></div>
+        <div class="relative bg-white rounded-xl shadow-xl w-full max-w-md p-6">
+            <h2 class="text-xl font-bold mb-4">Add New User</h2>
 
-               <div v-if="newUser.role === 'Doctor'">
-                  <label class="block text-sm font-medium text-gray-700 mb-1">Specialty</label>
-                  <input v-model="newUser.specialty" type="text" placeholder="e.g. Cardiology" class="w-full rounded-lg border-gray-300 focus:border-brand-500 focus:ring-brand-500">
-              </div>
-          </div>
-          
-          <div class="mt-6 flex justify-end gap-3">
-              <button @click="showAddModal = false" class="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg">Cancel</button>
-              <button @click="handleAddUser" class="px-4 py-2 bg-brand-600 text-white rounded-lg hover:bg-brand-700">Add User</button>
-          </div>
-      </div>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
+                    <input v-model="newUser.name" type="text" class="w-full rounded-lg border-gray-300 focus:border-brand-500 focus:ring-brand-500">
+                </div>
+
+                 <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                    <input v-model="newUser.email" type="email" class="w-full rounded-lg border-gray-300 focus:border-brand-500 focus:ring-brand-500">
+                </div>
+
+                 <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Role</label>
+                    <select v-model="newUser.role" class="w-full rounded-lg border-gray-300 focus:border-brand-500 focus:ring-brand-500">
+                        <option v-for="role in formRoles" :key="role">{{ role }}</option>
+                    </select>
+                </div>
+
+                 <div v-if="newUser.role === 'Doctor'">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Specialty</label>
+                    <input v-model="newUser.specialty" type="text" placeholder="e.g. Cardiology" class="w-full rounded-lg border-gray-300 focus:border-brand-500 focus:ring-brand-500">
+                </div>
+            </div>
+
+            <div class="mt-6 flex justify-end gap-3">
+                <button @click="showAddModal = false" class="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg">Cancel</button>
+                <button @click="handleAddUser" class="px-4 py-2 bg-brand-600 text-white rounded-lg hover:bg-brand-700">Add User</button>
+            </div>
+        </div>
+    </div>
   </div>
 </template>
